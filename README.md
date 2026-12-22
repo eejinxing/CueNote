@@ -18,10 +18,11 @@ The cached app can then open offline. Notes are stored in the current browser/de
 
 ## Usage
 
-- Previous / Next advances one paragraph. Long cues can scroll vertically within the reading card.
+- Type directly into the reading card or its section label; edits save automatically. Previous / Next advances one paragraph, and Next on the last card creates a blank card. Focus mode locks the text and prevents accidental extra cards.
 - Sections opens a vertical jump menu. Each cue has a customizable label.
-- Notes manages multiple notes. Edit lets you reorder, add and remove cues, or paste a whole script split by blank lines. Lines starting with `#` set section labels.
+- The custom note picker switches between notes and creates a new note. Notes manages multiple notes. Edit lets you reorder, add and remove cues, or paste a whole script split by blank lines. Lines starting with `#` set section labels.
 - A− / A+ adjusts reading text; the sun/moon button switches contrast; Focus removes the top controls.
 - Keyboard: Left / Right, Page Up / Page Down, or Space (next). Escape exits the section menu or focus mode.
 
 The two included notes are short editable demonstration scripts, not the user's actual presentations.
+
