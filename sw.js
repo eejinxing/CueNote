@@ -1,4 +1,4 @@
-const CACHE='cuenote-v2-app';
+const CACHE='cuenote-v3-app';
 const assets=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(assets)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('cuenote-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
