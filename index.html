@@ -22,6 +22,33 @@ body.light .note-icon{background:#315b2210}body.light .note-option.active{backgr
 .reader{border-radius:20px}.reader-scroll{padding:clamp(16px,3vw,30px);gap:10px}.cue-top input.section-label{padding:4px 0}.reader-foot{padding:9px 18px}.controls{gap:10px}.controls button{min-height:58px;padding:10px 20px}
 .dialog{width:min(790px,calc(100% - 20px))}.edit-card textarea{min-height:170px}
 @media(max-width:480px){.app{gap:9px;padding:12px 10px max(10px,env(safe-area-inset-bottom))}.note-trigger,.note-bar>button{min-height:49px;padding:6px 8px}.note-trigger .note-icon{width:30px;height:30px}.reader-scroll{padding:15px;gap:8px}.controls button{min-height:55px;padding:9px 14px}.reader-foot{padding:8px 12px}}
+
+/* V4: tablet-first, centred reading area. */
+@media (min-width:560px) {
+  .app{width:100%;max-width:1180px;padding:12px 18px max(12px,env(safe-area-inset-bottom));gap:9px}
+  .reader{min-height:0;border-radius:18px}
+  .reader-scroll{padding:20px clamp(18px,3vw,36px);gap:6px}
+  .cue-top{min-height:26px}
+  textarea.cue{padding-top:var(--cue-inset,0px);font-size:calc(var(--reading)*1.10);line-height:1.48}
+  .controls button{min-height:56px}
+}
+@media (min-width:560px) and (orientation:portrait) {
+  .app{max-width:none;padding:10px 12px max(10px,env(safe-area-inset-bottom));gap:8px}
+  .topbar{min-height:28px}.mark{width:28px;height:28px}
+  .note-trigger,.note-bar>button{min-height:48px}
+  .reader-scroll{padding:16px 22px 18px}
+  .toolbar button{min-height:36px}
+  .reader-foot{padding:8px 16px}
+  .controls button{min-height:56px;font-size:18px}
+}
+@media (max-height:640px) {
+  .app{padding-top:7px;gap:6px}
+  .topbar{min-height:26px}.mark{width:26px;height:26px}
+  .note-trigger,.note-bar>button{min-height:42px}
+  .reader-scroll{padding-top:10px;padding-bottom:10px}
+  .controls button{min-height:44px}
+}
+body.focus .reader-scroll{padding-inline:clamp(16px,4vw,44px)}
 </style>
 </head>
 <body>
@@ -77,6 +104,41 @@ $('pasteBtn').onclick=()=>{$('pasteText').value='';$('pasteDialog').showModal()}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
 $('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=element('a');a.href=url;a.download='cuenote-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Backup downloaded')};$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.notes)||!data.notes.length||!data.notes.every(validNote))throw Error();for(const n of data.notes)state.notes.push({id:id(),title:n.title,cues:n.cues,position:Math.max(0,Number(n.position)||0)});render();showNotes();toast('Notes imported')}catch{toast('Invalid backup file')}finally{e.target.value=''}};
 function status(){if(!navigator.onLine)$('offlineStatus').textContent='Offline';else if(navigator.serviceWorker?.controller)$('offlineStatus').textContent='Offline ready';else $('offlineStatus').textContent='Local notes'}window.addEventListener('online',status);window.addEventListener('offline',status);if('serviceWorker'in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(status).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',status)}status();render();
+</script>
+<script>
+/* Presentation-only layout: never alters the saved cue text or storage. */
+(() => {
+  const cue=document.getElementById('cueText');
+  const measure=document.createElement('div');
+  measure.setAttribute('aria-hidden','true');
+  Object.assign(measure.style,{position:'fixed',left:'-10000px',top:'0',visibility:'hidden',pointerEvents:'none',whiteSpace:'pre-wrap',overflowWrap:'break-word',wordBreak:'normal',padding:'0',border:'0',margin:'0',boxSizing:'content-box'});
+  document.body.append(measure);
+  let frame=0;
+  function align(){
+    frame=0;
+    const css=getComputedStyle(cue);
+    measure.style.width=Math.max(0,cue.clientWidth-2)+'px';
+    measure.style.fontFamily=css.fontFamily;
+    measure.style.fontSize=css.fontSize;
+    measure.style.fontWeight=css.fontWeight;
+    measure.style.letterSpacing=css.letterSpacing;
+    measure.style.lineHeight=css.lineHeight;
+    measure.textContent=(cue.value||cue.placeholder)+'\u200b';
+    const natural=measure.getBoundingClientRect().height;
+    const available=cue.clientHeight;
+    const offset=cue.value.trim() ? Math.max(0,Math.floor((available-natural)*.46)) : 0;
+    cue.style.setProperty('--cue-inset',offset+'px');
+  }
+  function schedule(){if(!frame)frame=requestAnimationFrame(align)}
+  cue.addEventListener('input',schedule);
+  document.addEventListener('click',schedule);
+  document.addEventListener('keydown',schedule);
+  document.addEventListener('change',schedule);
+  window.addEventListener('resize',schedule);
+  window.visualViewport?.addEventListener('resize',schedule);
+  if('ResizeObserver' in window)new ResizeObserver(schedule).observe(cue);
+  schedule();
+})();
 </script>
 </body>
 </html>
